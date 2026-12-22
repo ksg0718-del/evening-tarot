@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="퇴근길 한 장 — 직장인을 위한 무료 타로·오늘의 카드. 뒤집힌 카드 12장 중 마음 가는 한 장을 골라 오늘의 한마디를 받아 가세요. 재미와 자기성찰을 위한 창작 콘텐츠입니다.">
+<meta property="og:title" content="퇴근길 한 장 — 오늘, 당신에게 필요한 한마디">
+<meta property="og:description" content="뒤집힌 카드 12장 중 마음 가는 한 장을 골라 오늘의 메시지를 받아 보세요.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0c0f15">
+<title>퇴근길 한 장 — 오늘, 당신에게 필요한 한마디</title>
+<style>
+  :root{
+    --bg:#0c0f15;
+    --bg2:#111622;
+    --panel:#151b27;
+    --panel2:#1b2333;
+    --line:#2b3446;
+    --gold:#e8c77b;
+    --gold-soft:#c9ab6c;
+    --text:#efe9dc;
+    --muted:#aaa89f;
+    --good:#9fd3b0;
+    --radius:18px;
+    --pad:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #1a2233 0%, var(--bg) 55%) fixed, var(--bg);
+    color:var(--text);
+    font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,-apple-system,"Segoe UI",sans-serif;
+    line-height:1.55;
+    letter-spacing:-0.01em;
+    min-height:100vh;
+    padding:0 0 calc(32px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px}
+  header{padding:30px 0 8px;text-align:center}
+  .eyebrow{font-size:12px;letter-spacing:.24em;color:var(--gold-soft);margin:0 0 8px}
+  h1{
+    font-family:"Hahmlet","Nanum Myeongjo",Georgia,serif;
+    font-weight:700;
+    font-size:clamp(28px,6vw,40px);
+    margin:0;
+    letter-spacing:.02em;
+  }
+  .sub{color:var(--muted);margin:8px 0 0;font-size:14px}
+  .notice-top{
+    margin:16px auto 0;
+    max-width:520px;
+    font-size:12.5px;
+    color:var(--muted);
+    background:rgba(232,199,123,.06);
+    border:1px solid rgba(232,199,123,.18);
+    border-radius:999px;
+    padding:7px 14px;
+    line-height:1.45;
+  }
+
+  section{margin-top:22px}
+  .panel{
+    background:linear-gradient(180deg,var(--panel) 0%,var(--bg2) 100%);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:var(--pad);
+  }
+  h2{
+    font-size:13px;
+    font-weight:600;
+    letter-spacing:.14em;
+    color:var(--gold-soft);
+    margin:0 0 12px;
+  }
+
+  /* 생일(선택) */
+  .bday-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .bday-row label{font-size:13px;color:var(--muted)}
+  select{
+    appearance:none;-webkit-appearance:none;
+    background:var(--panel2) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23c9ab6c' stroke-width='1.5'/></svg>") no-repeat right 12px center;
+    color:var(--text);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:10px 34px 10px 12px;
+    font-size:15px;
+    min-height:44px;
+    font-family:inherit;
+  }
+  select:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .zodiac-line{
+    margin:12px 0 0;
+    min-height:22px;
+    font-size:14px;
+    color:var(--gold);
+  }
+  .privacy-note{margin:8px 0 0;font-size:12px;color:var(--muted)}
+
+  /* 주제 선택 */
+  .topics{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{
+    font-family:inherit;
+    font-size:14px;
+    min-height:44px;
+    padding:8px 16px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    background:var(--panel2);
+    color:var(--text);
+    cursor:pointer;
+    transition:background .15s,border-color .15s,color .15s;
+  }
+  .chip[aria-pressed="true"]{
+    background:var(--gold);
+    border-color:var(--gold);
+    color:#1a1508;
+    font-weight:700;
+  }
+  .chip:active{transform:scale(.98)}
+
+  /* 카드 덱 */
+  .deck{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:10px;
+  }
+  @media (max-width:420px){
+    .deck{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  }
+  .card-btn{
+    position:relative;
+    aspect-ratio:2/2.9;
+    min-height:96px;
+    border-radius:14px;
+    border:1px solid #3a4460;
+    background:
+      radial-gradient(circle at 50% 38%, rgba(232,199,123,.18) 0%, rgba(232,199,123,0) 46%),
+      repeating-linear-gradient(135deg, #1c2538 0 10px, #182032 10px 20px);
+    color:var(--gold);
+    font-family:inherit;
+    font-size:20px;
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease, opacity .2s ease;
+    padding:0;
+    overflow:hidden;
+  }
+  .card-btn::after{
+    content:"";
+    position:absolute;inset:6px;
+    border:1px solid rgba(232,199,123,.28);
+    border-radius:9px;
+    pointer-events:none;
+  }
+  .card-btn .glyph{font-size:22px;opacity:.9;transform:translateY(-1px)}
+  .card-btn:hover{transform:translateY(-3px);border-color:var(--gold-soft);box-shadow:0 8px 20px rgba(0,0,0,.35)}
+  .card-btn:active{transform:scale(.97)}
+  .card-btn.chosen{
+    border-color:var(--gold);
+    box-shadow:0 0 0 2px var(--gold), 0 10px 24px rgba(232,199,123,.18);
+    transform:translateY(-3px) rotate(-1deg);
+  }
+  .card-btn.dim{opacity:.38}
+  .card-btn[disabled]{cursor:default}
+
+  .hint{font-size:13px;color:var(--muted);margin:12px 0 0;text-align:center}
+
+  /* 결과 */
+  #result{display:none}
+  #result.show{display:block}
+  .result-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .card-no{font-size:12px;letter-spacing:.2em;color:var(--gold-soft)}
+  .card-name{
+    font-family:"Hahmlet","Nanum Myeongjo",Georgia,serif;
+    font-size:30px;
+    margin:2px 0 0;
+    line-height:1.2;
+  }
+  .keywords{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+  .kw{
+    font-size:12.5px;color:var(--gold);
+    border:1px solid rgba(232,199,123,.35);
+    border-radius:999px;padding:3px 10px;
+  }
+  .flavor{margin:14px 0 0;font-size:13px;color:var(--muted);font-style:italic}
+  .msgs{margin-top:16px;display:grid;gap:10px}
+  .msg{
+    background:var(--panel2);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:13px 15px;
+  }
+  .msg h3{font-size:12.5px;letter-spacing:.12em;color:var(--gold-soft);margin:0 0 5px;font-weight:600}
+  .msg p{margin:0;font-size:15px}
+  .msg.focus{border-color:rgba(232,199,123,.65);background:linear-gradient(180deg,rgba(232,199,123,.10),var(--panel2))}
+  .quote{
+    margin:18px 0 0;
+    padding:18px 16px;
+    border-radius:16px;
+    border:1px solid rgba(232,199,123,.4);
+    background:linear-gradient(180deg,rgba(232,199,123,.09),rgba(232,199,123,.02));
+    text-align:center;
+  }
+  .quote .q-label{font-size:11.5px;letter-spacing:.2em;color:var(--gold-soft);margin:0 0 6px}
+  .quote .q-text{
+    font-family:"Hahmlet","Nanum Myeongjo",Georgia,serif;
+    font-size:clamp(19px,4.4vw,24px);
+    margin:0;
+    line-height:1.45;
+    color:#fff6df;
+  }
+  .actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+  .btn{
+    font-family:inherit;
+    min-height:48px;
+    padding:10px 18px;
+    border-radius:14px;
+    font-size:15px;
+    cursor:pointer;
+    border:1px solid var(--line);
+    background:var(--panel2);
+    color:var(--text);
+    flex:1 1 140px;
+  }
+  .btn.primary{
+    background:var(--gold);
+    border-color:var(--gold);
+    color:#1a1508;
+    font-weight:700;
+  }
+  .btn:active{transform:scale(.98)}
+  .copied{font-size:12.5px;color:var(--good);margin-top:8px;min-height:18px}
+
+  .disclaimer{
+    margin-top:22px;
+    padding:16px;
+    border-radius:14px;
+    border:1px dashed var(--line);
+    font-size:12.5px;
+    color:var(--muted);
+    line-height:1.6;
+  }
+  .disclaimer strong{color:var(--text);font-weight:600}
+  footer{
+    margin-top:18px;
+    text-align:center;
+    font-size:11.5px;
+    color:#7f8079;
+    line-height:1.6;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">TODAY'S LITTLE FORTUNE</p>
+    <h1>퇴근길 한 장</h1>
+    <p class="sub">오늘, 당신에게 필요한 한마디</p>
+    <p class="notice-top">재미와 자기성찰을 위해 만든 창작 콘텐츠예요. 미래를 맞히는 서비스가 아니에요.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="bday-title">
+    <h2 id="bday-title">생일 (선택 — 별자리 한 줄)</h2>
+    <div class="bday-row">
+      <label for="b-month">월</label>
+      <select id="b-month" aria-label="생일 월">
+        <option value="">—</option>
+      </select>
+      <label for="b-day">일</label>
+      <select id="b-day" aria-label="생일 일">
+        <option value="">—</option>
+      </select>
+    </div>
+    <p class="zodiac-line" id="zodiac-line" aria-live="polite"></p>
+    <p class="privacy-note">생년월일은 선택 입력이며 서버로 전송하거나 저장하지 않으니, 입력하지 않아도 모든 카드를 똑같이 즐길 수 있어요.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="topic-title">
+    <h2 id="topic-title">오늘 궁금한 것</h2>
+    <div class="topics" role="group" aria-label="주제 선택">
+      <button type="button" class="chip" data-topic="work" aria-pressed="true">직장</button>
+      <button type="button" class="chip" data-topic="money" aria-pressed="false">금전</button>
+      <button type="button" class="chip" data-topic="love" aria-pressed="false">연애</button>
+      <button type="button" class="chip" data-topic="me" aria-pressed="false">오늘의 나</button>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="deck-title">
+    <h2 id="deck-title">뒤집힌 카드 12장 — 마음 가는 한 장을 골라 보세요</h2>
+    <div class="deck" id="deck" role="group" aria-label="카드 12장"></div>
+    <p class="hint" id="hint">카드를 한 장 누르면 오늘의 메시지가 열려요.</p>
+  </section>
+
+  <section class="panel" id="result" aria-live="polite" aria-labelledby="result-title">
+    <div class="result-head">
+      <div>
+        <p class="card-no" id="card-no"></p>
+        <h2 class="card-name" id="result-title"></h2>
+      </div>
+    </div>
+    <div class="keywords" id="keywords"></div>
+    <p class="flavor" id="flavor"></p>
+    <div class="msgs" id="msgs"></div>
+    <div class="quote">
+      <p class="q-label">오늘의 한마디</p>
+      <p class="q-text" id="quote-text"></p>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn primary" id="again">다시 뽑기</button>
+      <button type="button" class="btn" id="copy">결과 복사</button>
+    </div>
+    <p class="copied" id="copied" aria-live="polite"></p>
+  </section>
+
+  <div class="disclaimer">
+    <strong>재미·참고용 안내</strong> — 이 결과는 미래를 단정하거나 예언하는 것이 아니라, 오늘의 마음을 돌아보도록 돕는 창작 문구예요. 직장·금전·건강·법률 등 중요한 결정은 내 상황과 전문가의 도움을 함께 살펴보고 정해 주세요.<br>
+    이 화면은 어떤 개인정보도 서버로 보내거나 저장하지 않아요. (입력·선택값은 화면을 닫으면 사라져요.)
+  </div>
+
+  <footer>
+    퇴근길 한 장 · 오늘, 당신에게 필요한 한마디<br>
+    카드 문구 12장 자체 창작 · 재미와 자기성찰을 위한 창작 콘텐츠
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var CARDS = [
+    { no:"0", name:"바보", keywords:["가벼운 출발","호기심","첫걸음"],
+      work:"오늘은 완벽한 계획보다 작은 시도 하나가 더 잘 맞을 수 있어요. 미뤄 둔 일의 첫 줄만 써 보세요.",
+      money:"큰 결정보다 소소한 정리에 어울리는 날이에요. 이번 달 고정 지출을 가볍게 훑어보는 정도면 충분해요.",
+      love:"부담 없는 안부 한마디가 분위기를 풀어 줄 수 있어요. 결과를 미리 걱정하지 않아도 괜찮아요.",
+      quote:"첫걸음은 작을수록 가볍게 뗄 수 있어요.",
+      flavor:"새벽빛 언덕 끝에서 작은 가방을 멘 여행자가 구름 위로 한 발을 내딛는 장면" },
+    { no:"I", name:"마법사", keywords:["집중","실행력","도구"],
+      work:"지금 가진 자료와 도구만으로도 충분히 해낼 수 있는 하루예요. 우선순위 하나에 집중해 보세요.",
+      money:"새 지출보다 이미 가진 것을 잘 쓰는 쪽이 어울려요. 쓰지 않는 구독이 있는지 확인해 보세요.",
+      love:"말과 행동이 같을 때 마음이 더 잘 전해질 수 있어요. 작은 약속 하나를 지켜 보세요.",
+      quote:"필요한 건 이미 책상 위에 있을지도 몰라요.",
+      flavor:"작은 탁자 위에 펜, 컵, 노트, 열쇠가 나란히 놓이고 머리 위로 잔잔한 빛이 감도는 장면" },
+    { no:"VIII", name:"힘", keywords:["부드러운 용기","인내","평정"],
+      work:"날 선 상황일수록 낮은 목소리가 힘이 될 수 있어요. 숨을 한 번 고르고 답해 보세요.",
+      money:"충동이 올라올 때 하루만 기다려 보는 것도 방법이에요. 천천히 가는 선택이 편안할 수 있어요.",
+      love:"서운함은 비난보다 내 마음을 설명하는 말로 전해 보세요. 부드러운 태도가 더 멀리 닿을 수 있어요.",
+      quote:"진짜 강함은 서두르지 않는 데서 나오기도 해요.",
+      flavor:"커다란 사자의 갈기를 한 손으로 다정하게 쓰다듬는 사람, 머리 위로 낮게 뜬 둥근 빛" },
+    { no:"IX", name:"은둔자", keywords:["쉼","성찰","나만의 속도"],
+      work:"오늘은 혼자 정리할 시간을 잠깐 확보해 보세요. 점심이나 퇴근길 10분도 충분해요.",
+      money:"남의 기준보다 내 기준을 먼저 적어 보는 날이에요. 무엇이 정말 필요한지 차분히 떠올려 보세요.",
+      love:"거리를 두는 것이 꼭 멀어지는 건 아니에요. 마음을 정리한 뒤에 이야기해도 늦지 않아요.",
+      quote:"조용한 시간도 앞으로 가는 한 걸음이에요.",
+      flavor:"눈 쌓인 길 위, 작은 등불을 든 사람이 멀리 보이는 창가 불빛을 향해 걷는 장면" },
+    { no:"X", name:"운명의 수레바퀴", keywords:["흐름","변화","타이밍"],
+      work:"예상 밖의 변수가 생겨도 흐름이 바뀌는 신호일 수 있어요. 일정에 여유를 조금 남겨 두세요.",
+      money:"오르내림에 일희일비하기보다 긴 호흡으로 보는 날이에요. 이번 주 지출 흐름만 가볍게 돌아보세요.",
+      love:"연락이나 만남의 타이밍이 어긋나도 자책하지 않아도 돼요. 다음 기회가 자연스럽게 올 수 있어요.",
+      quote:"돌아가는 바퀴는 올라갈 때도 있어요.",
+      flavor:"별 무늬가 새겨진 커다란 원형 바퀴가 구름 사이에서 천천히 돌아가는 장면" },
+    { no:"VII", name:"전차", keywords:["추진력","균형","방향"],
+      work:"속도를 내기 전에 방향부터 한 번 확인해 보세요. 오늘 끝낼 일 하나를 정하면 마음이 가벼워질 수 있어요.",
+      money:"목표를 하나 정하면 지출이 한결 단순해질 수 있어요. 이번 달 작은 목표 금액을 적어 보세요.",
+      love:"내 마음의 속도와 상대의 속도를 맞춰 보는 날이에요. 서두르지 않아도 괜찮아요.",
+      quote:"두 마음의 균형을 잡으면 길이 곧아져요.",
+      flavor:"별빛 천막을 두른 작은 마차를 흰 말과 검은 말이 나란히 끌고 가는 장면" },
+    { no:"XI", name:"정의", keywords:["균형","공정","명료함"],
+      work:"감정보다 사실을 먼저 정리하면 대화가 쉬워질 수 있어요. 메모해 두는 습관이 도움이 돼요.",
+      money:"수입과 지출을 같은 저울에 올려 보는 날이에요. 숫자로 적어 보면 마음이 한결 편해질 수 있어요.",
+      love:"내 입장만큼 상대 입장도 한 줄 떠올려 보세요. 공평한 대화가 오해를 줄여 줄 수 있어요.",
+      quote:"마음의 저울은 천천히 맞춰도 괜찮아요.",
+      flavor:"고요한 홀 한가운데 두 접시가 수평으로 놓인 저울, 창으로 들어온 빛이 바닥에 길게 번지는 장면" },
+    { no:"XIV", name:"절제", keywords:["조화","속도 조절","회복"],
+      work:"일과 쉼의 비율을 조금만 조정해 보세요. 중간에 물 한 잔 마시는 시간이 흐름을 바꿀 수 있어요.",
+      money:"아끼기와 쓰기 사이의 균형을 찾는 날이에요. 나에게 주는 작은 보상도 계획 안에 넣어 보세요.",
+      love:"열정과 여유를 반반 섞어 보세요. 한 번에 다 말하지 않아도 마음은 전해질 수 있어요.",
+      quote:"적당한 속도가 오래 가는 속도예요.",
+      flavor:"두 개의 잔 사이로 맑은 물줄기가 은은한 빛을 그리며 오가는 장면" },
+    { no:"XVII", name:"별", keywords:["희망","회복","잔잔한 위로"],
+      work:"결과가 더디더라도 쌓이고 있는 것이 분명 있을 수 있어요. 오늘 해낸 일 하나를 스스로 인정해 주세요.",
+      money:"큰 변화보다 꾸준한 습관이 힘이 되는 날이에요. 작은 저축 하나를 떠올려 보세요.",
+      love:"조급함을 내려놓으면 마음이 더 선명해질 수 있어요. 나를 다정하게 대하는 것부터 시작해 보세요.",
+      quote:"오늘도 충분히 잘 버텨 왔어요.",
+      flavor:"잔잔한 호수 위로 큰 별 하나와 작은 별 일곱 개가 비치고, 물가의 사람이 조용히 물을 따르는 장면" },
+    { no:"XVIII", name:"달", keywords:["불안","직감","모호함"],
+      work:"확실하지 않은 일은 확인 질문 하나로 정리해 보세요. 추측보다 대화가 마음을 가볍게 해 줄 수 있어요.",
+      money:"막연한 불안이 클수록 숫자로 적어 보면 도움이 될 수 있어요. 결정은 조금 천천히 해도 괜찮아요.",
+      love:"상상 속 이야기보다 실제로 나눈 말에 귀 기울여 보세요. 불안은 솔직한 한마디로 풀릴 수 있어요.",
+      quote:"흐릿한 밤에도 길은 그대로 있어요.",
+      flavor:"둥근 달 아래 두 개의 탑 사이로 오솔길이 이어지고, 물가에 달빛이 번지는 장면" },
+    { no:"XIX", name:"태양", keywords:["활력","솔직함","따뜻함"],
+      work:"밝은 인사 한마디가 분위기를 부드럽게 바꿀 수 있어요. 잘한 일은 먼저 나눠 보세요.",
+      money:"기분 좋은 소비도 계획 안이라면 괜찮은 날이에요. 지나치지 않게 한도를 정해 두면 더 즐거워요.",
+      love:"솔직한 표현이 잘 어울리는 날이에요. 고마운 마음을 가볍게 전해 보세요.",
+      quote:"오늘은 내 마음에도 햇볕을 쬐어 주세요.",
+      flavor:"담장 위로 해바라기가 가득 피고, 커다란 태양이 아이처럼 웃는 얼굴로 떠 있는 장면" },
+    { no:"XXI", name:"세계", keywords:["마무리","성취","새 시작"],
+      work:"한 단계를 마친 나를 먼저 칭찬해 주세요. 정리를 마치면 다음 일이 한결 수월해질 수 있어요.",
+      money:"한 달 혹은 한 분기를 돌아보기 좋은 날이에요. 잘 지킨 부분을 먼저 찾아보세요.",
+      love:"관계의 한 시기를 감사하게 돌아보는 날이에요. 다음 이야기는 그다음에 천천히 써도 돼요.",
+      quote:"끝까지 온 나에게 박수 한 번 보내 주세요.",
+      flavor:"월계수 화환 안에서 사람이 춤추듯 서 있고, 네 모서리에 작은 별무리가 떠 있는 장면" }
+  ];
+
+  var TOPIC_LABEL = { work:"직장", money:"금전", love:"연애", me:"오늘의 나" };
+  var TOPIC_FIELD = { work:"work", money:"money", love:"love", me:"quote" };
+
+  var state = { topic:"work", picked:-1 };
+
+  var deckEl = document.getElementById("deck");
+  var hintEl = document.getElementById("hint");
+  var resultEl = document.getElementById("result");
+  var cardNoEl = document.getElementById("card-no");
+  var titleEl = document.getElementById("result-title");
+  var kwEl = document.getElementById("keywords");
+  var flavorEl = document.getElementById("flavor");
+  var msgsEl = document.getElementById("msgs");
+  var quoteEl = document.getElementById("quote-text");
+  var copiedEl = document.getElementById("copied");
+
+  /* 생일 셀렉트 */
+  var monthSel = document.getElementById("b-month");
+  var daySel = document.getElementById("b-day");
+  var zodiacEl = document.getElementById("zodiac-line");
+  var i;
+  for (i = 1; i <= 12; i++) {
+    var o = document.createElement("option");
+    o.value = String(i); o.textContent = i + "월";
+    monthSel.appendChild(o);
+  }
+  function fillDays(){
+    var m = parseInt(monthSel.value, 10);
+    var prev = daySel.value;
+    var max = 31;
+    if (m === 2) max = 29;
+    else if (m === 4 || m === 6 || m === 9 || m === 11) max = 30;
+    daySel.innerHTML = '<option value="">—</option>';
+    for (var d = 1; d <= max; d++) {
+      var od = document.createElement("option");
+      od.value = String(d); od.textContent = d + "일";
+      daySel.appendChild(od);
+    }
+    if (prev && parseInt(prev, 10) <= max) daySel.value = prev;
+  }
+  fillDays();
+
+  function signOf(m, d){
+    if ((m === 1 && d >= 20) || (m === 2 && d <= 18)) return "물병자리|오늘은 남들보다 반 발짝 다른 시선이 잘 맞는 날이에요.";
+    if ((m === 2 && d >= 19) || (m === 3 && d <= 20)) return "물고기자리|오늘은 마음이 가는 쪽으로 천천히 움직여도 괜찮아요.";
+    if ((m === 3 && d >= 21) || (m === 4 && d <= 19)) return "양자리|오늘은 먼저 가볍게 시작한 사람이 흐름을 잡을 수 있어요.";
+    if ((m === 4 && d >= 20) || (m === 5 && d <= 20)) return "황소자리|오늘은 익숙한 루틴 속에서 작은 안정을 찾기 좋아요.";
+    if ((m === 5 && d >= 21) || (m === 6 && d <= 21)) return "쌍둥이자리|오늘은 한 번 더 물어보는 대화가 도움이 돼요.";
+    if ((m === 6 && d >= 22) || (m === 7 && d <= 22)) return "게자리|오늘은 내 마음을 먼저 살펴 주는 시간이 필요한 날이에요.";
+    if ((m === 7 && d >= 23) || (m === 8 && d <= 22)) return "사자자리|오늘은 잘한 일을 스스로 먼저 칭찬해 주세요.";
+    if ((m === 8 && d >= 23) || (m === 9 && d <= 22)) return "처녀자리|오늘은 작은 정리가 마음의 여유를 만들어 줘요.";
+    if ((m === 9 && d >= 23) || (m === 10 && d <= 22)) return "천칭자리|오늘은 균형을 맞추는 한 마디가 관계를 부드럽게 해요.";
+    if ((m === 10 && d >= 23) || (m === 11 && d <= 22)) return "전갈자리|오늘은 깊게 생각한 것을 한 줄로 정리해 보세요.";
+    if ((m === 11 && d >= 23) || (m === 12 && d <= 21)) return "사수자리|오늘은 새로운 시도 하나가 기분 전환에 도움이 돼요.";
+    return "염소자리|오늘은 한 걸음씩 쌓는 속도가 가장 잘 맞아요.";
+  }
+
+  function updateZodiac(){
+    var m = parseInt(monthSel.value, 10);
+    var d = parseInt(daySel.value, 10);
+    if (!m || !d) { zodiacEl.textContent = ""; return; }
+    var parts = signOf(m, d).split("|");
+    zodiacEl.textContent = parts[0] + " · " + parts[1];
+  }
+  monthSel.addEventListener("change", function(){ fillDays(); updateZodiac(); });
+  daySel.addEventListener("change", updateZodiac);
+
+  /* 주제 칩 */
+  Array.prototype.forEach.call(document.querySelectorAll(".chip"), function(btn){
+    btn.addEventListener("click", function(){
+      Array.prototype.forEach.call(document.querySelectorAll(".chip"), function(b){
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+      state.topic = btn.getAttribute("data-topic");
+      if (state.picked >= 0) renderResult(state.picked);
+    });
+  });
+
+  /* 카드 덱 만들기 */
+  function buildDeck(){
+    deckEl.innerHTML = "";
+    CARDS.forEach(function(c, idx){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "card-btn";
+      b.setAttribute("aria-label", "뒤집힌 카드 " + (idx + 1) + "번 뽑기");
+      b.innerHTML = '<span class="glyph" aria-hidden="true">✦</span>';
+      b.addEventListener("click", function(){ pick(idx); });
+      deckEl.appendChild(b);
+    });
+  }
+
+  function pick(idx){
+    state.picked = idx;
+    var buttons = deckEl.querySelectorAll(".card-btn");
+    Array.prototype.forEach.call(buttons, function(b, n){
+      b.disabled = true;
+      b.setAttribute("aria-label", CARDS[n].name + " 카드 공개됨");
+      if (n === idx) b.classList.add("chosen");
+      else b.classList.add("dim");
+    });
+    hintEl.textContent = "고른 카드가 열렸어요. 마음에 들지 않으면 다시 뽑아 보세요.";
+    renderResult(idx);
+    resultEl.classList.add("show");
+    copiedEl.textContent = "";
+    if (resultEl.scrollIntoView) resultEl.scrollIntoView({behavior:"smooth", block:"start"});
+  }
+
+  function renderResult(idx){
+    var c = CARDS[idx];
+    cardNoEl.textContent = "카드 " + c.no;
+    titleEl.textContent = c.name;
+    kwEl.innerHTML = "";
+    c.keywords.forEach(function(k){
+      var s = document.createElement("span");
+      s.className = "kw"; s.textContent = k;
+      kwEl.appendChild(s);
+    });
+    flavorEl.textContent = c.flavor;
+    msgsEl.innerHTML = "";
+    var focusField = TOPIC_FIELD[state.topic];
+    [["work","직장"], ["money","금전"], ["love","연애"], ["quote","오늘의 나"]].forEach(function(pair){
+      var wrap = document.createElement("div");
+      wrap.className = "msg" + (pair[0] === focusField ? " focus" : "");
+      var h = document.createElement("h3");
+      h.textContent = pair[1];
+      var p = document.createElement("p");
+      p.textContent = (pair[0] === "quote") ? c.quote : c[pair[0]];
+      wrap.appendChild(h); wrap.appendChild(p);
+      msgsEl.appendChild(wrap);
+    });
+    quoteEl.textContent = "“" + c.quote + "”";
+  }
+
+  function reset(){
+    state.picked = -1;
+    buildDeck();
+    resultEl.classList.remove("show");
+    hintEl.textContent = "카드를 한 장 누르면 오늘의 메시지가 열려요.";
+    copiedEl.textContent = "";
+  }
+  document.getElementById("again").addEventListener("click", function(){
+    reset();
+    deckEl.scrollIntoView({behavior:"smooth", block:"center"});
+  });
+
+  function copyText(){
+    if (state.picked < 0) return;
+    var c = CARDS[state.picked];
+    var text = "퇴근길 한 장 — 오늘의 카드\n" +
+      "[" + c.no + "] " + c.name + " · " + c.keywords.join(", ") + "\n" +
+      "직장: " + c.work + "\n" +
+      "금전: " + c.money + "\n" +
+      "연애: " + c.love + "\n" +
+      "오늘의 한마디: " + c.quote + "\n" +
+      "재미·자기성찰용 창작 콘텐츠예요.";
+    function done(){ copiedEl.textContent = "결과를 복사했어요. (생일 정보는 포함되지 않아요)"; }
+    function fallback(){
+      try{
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        done();
+      }catch(e){ copiedEl.textContent = "복사가 되지 않으면 길게 눌러 직접 복사해 주세요."; }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+  }
+  document.getElementById("copy").addEventListener("click", copyText);
+
+  buildDeck();
+})();
+</script>
+</body>
+</html>
