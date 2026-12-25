@@ -249,6 +249,23 @@
     color:#7f8079;
     line-height:1.6;
   }
+
+  [hidden]{display:none !important}
+  .season-greeting{font-size:14px;color:var(--gold);margin:0 0 6px;letter-spacing:.01em}
+  h1,.sub,.season-desc{word-break:keep-all}
+  .sub{max-width:600px;margin:8px auto 0}
+  .season-panel{
+    border-color:rgba(232,199,123,.45);
+    background:linear-gradient(180deg,rgba(232,199,123,.07) 0%,var(--bg2) 100%);
+  }
+  .season-desc{font-size:13.5px;color:var(--muted);margin:0 0 14px;line-height:1.55}
+  .season-draw{width:100%;flex:none}
+  .season-footnote{font-size:11.5px;color:var(--muted);margin:14px 0 0;line-height:1.55}
+  .deck-kicker{font-size:12.5px;color:var(--muted);margin:-6px 0 12px}
+  .season-result-note{
+    margin:14px 0 0;padding-top:12px;border-top:1px dashed var(--line);
+    font-size:12px;color:var(--muted);line-height:1.55;
+  }
 </style>
 </head>
 <body>
@@ -256,8 +273,9 @@
 
   <header>
     <p class="eyebrow">TODAY'S LITTLE FORTUNE</p>
-    <h1>퇴근길 한 장</h1>
-    <p class="sub">오늘, 당신에게 필요한 한마디</p>
+    <p class="season-greeting" id="season-greeting" hidden>새해에도 퇴근길엔, 나에게 한 장.</p>
+    <h1 id="main-title">퇴근길 한 장</h1>
+    <p class="sub" id="main-sub">오늘, 당신에게 필요한 한마디</p>
     <p class="notice-top">재미와 자기성찰을 위해 만든 창작 콘텐츠예요. 미래를 맞히는 서비스가 아니에요.</p>
   </header>
 
@@ -287,8 +305,17 @@
     </div>
   </section>
 
+  <section class="panel season-panel" id="season-panel" aria-labelledby="season-title" hidden>
+    <h2 id="season-title">2027 NEW YEAR · 시즌 한정</h2>
+    <p class="season-desc">새벽의 문부터 온기의 찻잔까지, 여섯 장의 새해 메시지 (새해 카드 6장 · 2027년 1월 31일까지)</p>
+    <button type="button" class="btn primary season-draw" id="season-draw">새해 카드 뽑기</button>
+    <p class="hint" id="season-hint">버튼을 누르면 여섯 장 중 한 장이 무작위로 열려요.</p>
+    <p class="season-footnote">시즌 카드는 재미와 자기성찰을 위한 창작 콘텐츠로 앞일을 예측하지 않으니, 중요한 결정은 충분히 살핀 뒤 직접 내려 주세요.</p>
+  </section>
+
   <section class="panel" aria-labelledby="deck-title">
     <h2 id="deck-title">뒤집힌 카드 12장 — 마음 가는 한 장을 골라 보세요</h2>
+    <p class="deck-kicker">오늘의 카드 — 지금 내 마음을 위한 한 장 (기존 12장 · 상시 제공)</p>
     <div class="deck" id="deck" role="group" aria-label="카드 12장"></div>
     <p class="hint" id="hint">카드를 한 장 누르면 오늘의 메시지가 열려요.</p>
   </section>
@@ -312,6 +339,7 @@
       <button type="button" class="btn" id="copy">결과 복사</button>
     </div>
     <p class="copied" id="copied" aria-live="polite"></p>
+    <p class="season-result-note" id="season-result-note" hidden>시즌 카드는 재미와 자기성찰을 위한 창작 콘텐츠로 앞일을 예측하지 않으니, 중요한 결정은 충분히 살핀 뒤 직접 내려 주세요.</p>
   </section>
 
   <div class="disclaimer">
@@ -321,7 +349,7 @@
 
   <footer>
     퇴근길 한 장 · 오늘, 당신에게 필요한 한마디<br>
-    카드 문구 12장 자체 창작 · 재미와 자기성찰을 위한 창작 콘텐츠
+    <span id="footer-cards">카드 문구 12장 자체 창작</span> · 재미와 자기성찰을 위한 창작 콘텐츠
   </footer>
 </div>
 
@@ -404,10 +432,64 @@
       flavor:"월계수 화환 안에서 사람이 춤추듯 서 있고, 네 모서리에 작은 별무리가 떠 있는 장면" }
   ];
 
-  var TOPIC_LABEL = { work:"직장", money:"금전", love:"연애", me:"오늘의 나" };
-  var TOPIC_FIELD = { work:"work", money:"money", love:"love", me:"quote" };
+  /* 2027 새해 한정 시즌 오라클 덱 6장 — 자체 창작 · SEASON 2027 · 2027-01-31 23:59:59 KST 종료 */
+  var SEASON_CARDS = [
+    { season:true, tag:"SEASON 2027", name:"새벽의 문", keywords:["문턱","여백","심호흡"],
+      work:"새 일정을 채우기 전에, 비워 둘 시간부터 한 칸 잡아 보세요.",
+      money:"올해 첫 지출 계획에는 예상 밖의 일을 위한 빈칸을 남겨 보세요.",
+      love:"상대를 다 안다는 생각을 잠시 내려놓으면 새로 보이는 모습이 있을 수 있어요.",
+      me:"문 앞에서 잠깐 숨을 고르는 사람",
+      quote:"바로 들어서지 않아도 괜찮아요. 문은 천천히 열어도 돼요.",
+      flavor:"푸르스름한 새벽, 살짝 열린 나무 문틈으로 옅은 빛이 바닥에 길게 놓여 있다." },
+    { season:true, tag:"SEASON 2027", name:"비움의 서랍", keywords:["정리","덜어냄","자리 만들기"],
+      work:"끝난 자료와 미뤄 둔 메모를 덜어 내면 지금 할 일이 잘 보일 수 있어요.",
+      money:"잊고 지낸 정기 결제가 있는지 가볍게 살펴보세요.",
+      love:"오래 담아 둔 서운함 중에 이제 놓아도 되는 것이 있는지 돌아보세요.",
+      me:"남길 것을 고르는 사람",
+      quote:"다 비우지 않아도 돼요. 한 칸이면 충분해요.",
+      flavor:"반쯤 열린 서랍 한쪽은 가지런히 비어 있고, 책상 위에는 접힌 쪽지 몇 장이 놓여 있다." },
+    { season:true, tag:"SEASON 2027", name:"첫 번째 매듭", keywords:["작은 완료","약속","이어 가기"],
+      work:"큰 목표는 잠시 두고, 오늘 끝낼 수 있는 한 가지를 정해 보세요.",
+      money:"부담 없이 지킬 수 있는 소비 약속 하나를 만들어 보세요.",
+      love:"\"이따 연락할게\" 같은 작은 말을 지키는 일이 믿음이 될 수 있어요.",
+      me:"작게 묶고 다음으로 가는 사람",
+      quote:"하루 걸렀다면, 그 자리에서 다시 묶으면 돼요.",
+      flavor:"나무 탁자 위, 두 손이 붉은 실에 첫 매듭을 천천히 짓고 있다." },
+    { season:true, tag:"SEASON 2027", name:"붉은 등불", keywords:["작은 불빛","눈앞의 한 걸음","꾸준함"],
+      work:"전체가 다 보이지 않아도 다음 할 일 하나는 밝혀 둘 수 있어요.",
+      money:"연간 계획이 막막하다면 이번 주 예정된 지출부터 확인해 보세요.",
+      love:"거창한 표현보다 꾸준한 안부가 마음을 전할 수 있어요.",
+      me:"발밑부터 비추며 걷는 사람",
+      quote:"멀리까지 밝지 않아도, 한 걸음은 뗄 수 있어요.",
+      flavor:"눈이 얇게 쌓인 저녁 골목, 처마 끝의 붉은 등불이 발 앞을 둥글게 비춘다." },
+    { season:true, tag:"SEASON 2027", name:"작은 나침반", keywords:["기준","선택","우선순위"],
+      work:"요청이 겹친다면 무엇을 먼저 할지 기준 한 줄을 적어 보세요.",
+      money:"사기 전에 \"한 달 뒤에도 잘 쓸까?\"를 물어보세요.",
+      love:"내가 관계에서 소중히 여기는 것을 먼저 알아차려 보세요.",
+      me:"남의 속도보다 내 기준을 확인하는 사람",
+      quote:"정답이 아니어도, 지금의 나에게 중요한 쪽을 고를 수 있어요.",
+      flavor:"펼친 빈 수첩 옆, 손바닥만 한 황동 나침반이 창가 빛을 받고 있다." },
+    { season:true, tag:"SEASON 2027", name:"온기의 찻잔", keywords:["온기","멈춤","자기 돌봄"],
+      work:"다음 일로 넘어가기 전, 5분쯤 자리에서 벗어나 보세요.",
+      money:"지친 마음에 결제하고 싶다면 잠시 두었다가 다시 살펴보세요.",
+      love:"해결책보다 \"오늘 힘들었지\"라는 말이 먼저 필요할 수 있어요.",
+      me:"나를 먼저 데워 주는 사람",
+      quote:"아무것도 해내지 않은 10분도 괜찮아요.",
+      flavor:"어둑한 거실 창턱, 김이 오르는 찻잔 곁에 무릎 담요가 접혀 있다." }
+  ];
 
-  var state = { topic:"work", picked:-1 };
+  /* 시즌 기간: 2026-12-25 00:00 KST ~ 2027-01-31 23:59:59 KST 끝까지 (2027-02-01 00:00 KST부터 자동 숨김) */
+  var SEASON_START = new Date("2026-12-25T00:00:00+09:00");
+  var SEASON_END = new Date("2027-01-31T23:59:59.999+09:00");
+  var SEASON_TAG = "SEASON 2027";
+  var SEASON_TITLE = "새해, 나에게 필요한 한 장";
+  var SEASON_SUB = "오늘의 마음을 살펴보고 새로운 한 해를 가볍게 시작해 보세요. 정답을 알려주는 예언이 아닌, 나를 돌아보는 작은 시간.";
+  var SEASON_NOTICE = "시즌 카드는 재미와 자기성찰을 위한 창작 콘텐츠로 앞일을 예측하지 않으니, 중요한 결정은 충분히 살핀 뒤 직접 내려 주세요.";
+
+  var TOPIC_LABEL = { work:"직장", money:"금전", love:"연애", me:"오늘의 나" };
+  var TOPIC_FIELD = { work:"work", money:"money", love:"love", me:"me" };
+
+  var state = { topic:"work", deck:null, picked:-1 };
 
   var deckEl = document.getElementById("deck");
   var hintEl = document.getElementById("hint");
@@ -419,6 +501,45 @@
   var msgsEl = document.getElementById("msgs");
   var quoteEl = document.getElementById("quote-text");
   var copiedEl = document.getElementById("copied");
+  var seasonPanelEl = document.getElementById("season-panel");
+  var seasonDrawBtn = document.getElementById("season-draw");
+  var seasonGreetingEl = document.getElementById("season-greeting");
+  var mainTitleEl = document.getElementById("main-title");
+  var mainSubEl = document.getElementById("main-sub");
+  var seasonNoteEl = document.getElementById("season-result-note");
+  var footerCardsEl = document.getElementById("footer-cards");
+
+  function isSeasonActive(){
+    var now = new Date();
+    return now.getTime() >= SEASON_START.getTime() && now.getTime() <= SEASON_END.getTime();
+  }
+  var seasonOn = isSeasonActive();
+
+  function applySeasonChrome(){
+    if (seasonOn) {
+      seasonGreetingEl.hidden = false;
+      mainTitleEl.textContent = SEASON_TITLE;
+      mainSubEl.textContent = SEASON_SUB;
+      seasonPanelEl.hidden = false;
+      footerCardsEl.textContent = "카드 문구 12장 + 2027 새해 시즌 6장 자체 창작";
+    } else {
+      seasonGreetingEl.hidden = true;
+      mainTitleEl.textContent = "퇴근길 한 장";
+      mainSubEl.textContent = "오늘, 당신에게 필요한 한마디";
+      seasonPanelEl.hidden = true;
+      footerCardsEl.textContent = "카드 문구 12장 자체 창작";
+    }
+  }
+
+  function currentCard(){
+    if (state.deck === "season") return SEASON_CARDS[state.picked] || null;
+    if (state.deck === "classic") return CARDS[state.picked] || null;
+    return null;
+  }
+
+  function meText(c){
+    return (c.me === undefined || c.me === null) ? c.quote : c.me;
+  }
 
   /* 생일 셀렉트 */
   var monthSel = document.getElementById("b-month");
@@ -478,7 +599,7 @@
         b.setAttribute("aria-pressed", b === btn ? "true" : "false");
       });
       state.topic = btn.getAttribute("data-topic");
-      if (state.picked >= 0) renderResult(state.picked);
+      if (state.deck && state.picked >= 0) renderResult();
     });
   });
 
@@ -497,6 +618,7 @@
   }
 
   function pick(idx){
+    state.deck = "classic";
     state.picked = idx;
     var buttons = deckEl.querySelectorAll(".card-btn");
     Array.prototype.forEach.call(buttons, function(b, n){
@@ -506,15 +628,31 @@
       else b.classList.add("dim");
     });
     hintEl.textContent = "고른 카드가 열렸어요. 마음에 들지 않으면 다시 뽑아 보세요.";
-    renderResult(idx);
+    renderResult();
     resultEl.classList.add("show");
     copiedEl.textContent = "";
     if (resultEl.scrollIntoView) resultEl.scrollIntoView({behavior:"smooth", block:"start"});
   }
 
-  function renderResult(idx){
-    var c = CARDS[idx];
-    cardNoEl.textContent = "카드 " + c.no;
+  /* 2027 새해 시즌 카드: 6장 중 1장을 균등 무작위로 뽑기 (브라우저 안 Math.random, 저장·전송 없음) */
+  function pickSeason(){
+    if (!seasonOn) return;
+    var idx = Math.floor(Math.random() * SEASON_CARDS.length);
+    state.deck = "season";
+    state.picked = idx;
+    buildDeck();
+    hintEl.textContent = "카드를 한 장 누르면 오늘의 메시지가 열려요.";
+    renderResult();
+    resultEl.classList.add("show");
+    copiedEl.textContent = "";
+    if (resultEl.scrollIntoView) resultEl.scrollIntoView({behavior:"smooth", block:"start"});
+  }
+
+  function renderResult(){
+    var c = currentCard();
+    if (!c) return;
+    var isSeason = state.deck === "season";
+    cardNoEl.textContent = isSeason ? (c.tag || SEASON_TAG) : ("카드 " + c.no);
     titleEl.textContent = c.name;
     kwEl.innerHTML = "";
     c.keywords.forEach(function(k){
@@ -525,41 +663,55 @@
     flavorEl.textContent = c.flavor;
     msgsEl.innerHTML = "";
     var focusField = TOPIC_FIELD[state.topic];
-    [["work","직장"], ["money","금전"], ["love","연애"], ["quote","오늘의 나"]].forEach(function(pair){
+    [["work","직장"], ["money","금전"], ["love","연애"], ["me","오늘의 나"]].forEach(function(pair){
       var wrap = document.createElement("div");
       wrap.className = "msg" + (pair[0] === focusField ? " focus" : "");
       var h = document.createElement("h3");
       h.textContent = pair[1];
       var p = document.createElement("p");
-      p.textContent = (pair[0] === "quote") ? c.quote : c[pair[0]];
+      /* 시즌 카드의 '오늘의 나'는 me, 없으면(기존 12장) quote 폴백 */
+      p.textContent = (pair[0] === "me") ? meText(c) : c[pair[0]];
       wrap.appendChild(h); wrap.appendChild(p);
       msgsEl.appendChild(wrap);
     });
     quoteEl.textContent = "“" + c.quote + "”";
+    seasonNoteEl.hidden = !isSeason;
   }
 
   function reset(){
+    var wasSeason = (state.deck === "season");
+    state.deck = null;
     state.picked = -1;
     buildDeck();
     resultEl.classList.remove("show");
+    seasonNoteEl.hidden = true;
     hintEl.textContent = "카드를 한 장 누르면 오늘의 메시지가 열려요.";
     copiedEl.textContent = "";
+    return wasSeason;
   }
   document.getElementById("again").addEventListener("click", function(){
-    reset();
-    deckEl.scrollIntoView({behavior:"smooth", block:"center"});
+    var wasSeason = reset();
+    var target = wasSeason ? seasonPanelEl : deckEl;
+    if (target && target.scrollIntoView) target.scrollIntoView({behavior:"smooth", block:"center"});
   });
 
   function copyText(){
-    if (state.picked < 0) return;
-    var c = CARDS[state.picked];
-    var text = "퇴근길 한 장 — 오늘의 카드\n" +
-      "[" + c.no + "] " + c.name + " · " + c.keywords.join(", ") + "\n" +
-      "직장: " + c.work + "\n" +
-      "금전: " + c.money + "\n" +
-      "연애: " + c.love + "\n" +
-      "오늘의 한마디: " + c.quote + "\n" +
-      "재미·자기성찰용 창작 콘텐츠예요.";
+    var c = currentCard();
+    if (!c) return;
+    var isSeason = state.deck === "season";
+    var lines = [];
+    lines.push(isSeason ? "퇴근길 한 장 — 2027 새해 시즌 카드" : "퇴근길 한 장 — 오늘의 카드");
+    lines.push(isSeason
+      ? "[" + (c.tag || SEASON_TAG) + "] " + c.name + " · " + c.keywords.join(", ")
+      : "[" + c.no + "] " + c.name + " · " + c.keywords.join(", "));
+    lines.push("직장: " + c.work);
+    lines.push("금전: " + c.money);
+    lines.push("연애: " + c.love);
+    if (isSeason) lines.push("오늘의 나: " + meText(c));
+    lines.push("오늘의 한마디: " + c.quote);
+    if (isSeason) lines.push(SEASON_NOTICE);
+    lines.push("재미·자기성찰용 창작 콘텐츠예요.");
+    var text = lines.join("\n");
     function done(){ copiedEl.textContent = "결과를 복사했어요. (생일 정보는 포함되지 않아요)"; }
     function fallback(){
       try{
@@ -578,6 +730,9 @@
   }
   document.getElementById("copy").addEventListener("click", copyText);
 
+  if (seasonOn) seasonDrawBtn.addEventListener("click", pickSeason);
+
+  applySeasonChrome();
   buildDeck();
 })();
 </script>
